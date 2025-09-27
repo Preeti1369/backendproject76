@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Women's Products</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #fff0f6;
+    }
+    h2 {
+      text-align: center;
+    }
+    .product-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .product {
+      background: #fff;
+      width: 200px;
+      padding: 10px;
+      border-radius: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .product img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+    .product h3 {
+      font-size: 16px;
+      margin: 10px 0 5px;
+    }
+    .product p {
+      margin: 5px 0;
+    }
+    .product button {
+      padding: 6px 12px;
+      background: #e83e8c;
+      border: none;
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .product button:hover {
+      background: #c82368;
+    }
+    .back-btn {
+      margin-top: 30px;
+      display: block;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h2>Women's Products</h2>
+  <div class="product-list" id="product-list"></div>
+
+ <div class="back-btn">
+    <button onclick="goBack()">← Back to Categories</button>
+  </div>
+
+  <script>
+    const womenProducts = [
+      { name: 'Floral dress', price: 25, img: 'https://assets.myntassets.com/w_412,q_30,dpr_3,fl_progressive,f_webp/assets/images/18659986/2024/2/1/d9df4ff9-84ac-4e4a-b5ce-b02dfb8d5d6c1706764921464-Janasya-Pink-Midi-Dress-3631706764921061-1.jpg' },
+      { name: 'Party wear sarrees', price: 18, img: 'https://www.thefashionstation.in/wp-content/uploads/2019/10/3b_3_2.jpg' },
+      { name: 'Sarees', price: 30, img: 'https://i.etsystatic.com/31924165/r/il/937a1c/6265283028/il_570xN.6265283028_oc78.jpg' }
+    ];
+
+    const container = document.getElementById('product-list');
+    container.innerHTML = womenProducts.map(p => `
+      <div class="product">
+        <img src="${p.img}" alt="${p.name}">
+        <h3>${p.name}</h3>
+        <p>$${p.price}</p>
+        <button>Add to Cart</button>
+      </div>
+    `).join('');
+
+    function goBack() {
+      window.location.href = '/products';
+    }
+    function addToCart(product) {
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+  cart.push(product);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  alert(`${product.name} added to cart!`);
+}
+
+// Then update the button HTML generation to call this function:
+
+container.innerHTML = womenProducts.map(p => `
+  <div class="product">
+    <img src="${p.img}" alt="${p.name}">
+    <h3>${p.name}</h3>
+    <p>$${p.price}</p>
+    <button onclick='addToCart(${JSON.stringify(p)})'>Add to Cart</button>
+  </div>
+`).join('');
+
+
+
+  </script>
+</body>
+</html>
+

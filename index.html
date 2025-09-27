@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mini Shop</title>
+<style>
+  body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4;}
+  header{background:#222;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;}
+  header .logo{font-size:24px;font-weight:bold;}
+  nav button,nav span{background:#444;color:#fff;padding:8px 12px;margin:0 5px;border:none;border-radius:4px;cursor:pointer;}
+  nav button:hover,nav span:hover{background:#666;}
+  .controls{display:flex;justify-content:space-between;padding:15px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+  .controls input,.controls select{padding:8px;width:48%;border:1px solid #ccc;border-radius:4px;}
+  .section{display:none;padding:20px;}
+  .section.active{display:block;}
+  .product-list{display:flex;flex-wrap:wrap;gap:20px;}
+  .product{background:#fff;width:200px;border-radius:5px;padding:10px;box-shadow:0 0 6px rgba(0,0,0,0.1);text-align:center;}
+  .product img{width:100%;height:150px;object-fit:cover;border-radius:5px;}
+  .product h3{font-size:16px;margin:10px 0 5px;}
+  .product p{margin:5px 0;}
+  .product button{padding:6px 10px;background:#28a745;color:#fff;border:none;border-radius:4px;cursor:pointer;}
+  .product button:hover{background:#218838;}
+  #cart-items div{border-bottom:1px solid #ccc;padding:10px 0;display:flex;justify-content:space-between;align-items:center;}
+  #cart-items div button{background:#dc3545;padding:3px 6px;border:none;border-radius:3px;color:#fff;cursor:pointer;}
+  footer{text-align:center;padding:15px;background:#222;color:#fff;margin-top:30px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Mini Shop</div>
+  <nav>
+    <button onclick="switchSection('men')">Men</button>
+    <button onclick="switchSection('women')">Women</button>
+    <button onclick="switchSection('accessories')">Accessories</button>
+    <span onclick="switchSection('cart')">🛒 Cart (<span id="cart-count">0</span>)</span>
+  </nav>
+</header>
+
+<div class="controls">
+  <input type="text" id="search-box" placeholder="Search products..." oninput="filterProducts()" />
+  <select id="price-filter" onchange="filterProducts()">
+    <option value="all">All Prices</option>
+    <option value="20">Under $20</option>
+    <option value="30">Under $30</option>
+    <option value="40">Under $40</option>
+  </select>
+</div>
+
+<div id="men" class="section active">
+  <h2>Men's Shirts</h2>
+  <div class="product-list" id="men-products"></div>
+</div>
+
+<div id="women" class="section">
+  <h2>Women's Dresses & Sarees</h2>
+  <div class="product-list" id="women-products"></div>
+</div>
+
+<div id="accessories" class="section">
+  <h2>Accessories</h2>
+  <div class="product-list" id="accessories-products"></div>
+</div>
+
+<div id="cart" class="section">
+  <h2>Your Cart</h2>
+  <div id="cart-items"></div>
+  <p id="cart-total" style="font-weight:bold;margin-top:10px;"></p>
+  <button onclick="switchSection('men')">Continue Shopping</button>
+</div>
+
+<footer>&copy; 2025 Mini Shop. All rights reserved.</footer>
+
+<script>
+  const cart = [];
+  // Define 5 products for each section, replace 'your-image-url.jpg' with your actual image paths
+ const products = {
+  men: [
+    {id:1, name:'Men Shirt 1', price:15, img:'https://img.kwcdn.com/product/fancy/97a9fcf2-7517-4d75-a95b-e0aaef983944.jpg?imageView2/2/w/500/q/60/format/webp'},
+    {id:2, name:'Men Shirt 2', price:18, img:'https://img.kwcdn.com/product/fancy/d8ff8a0a-15ef-44f9-a3e5-6690d898df6c.jpg'},
+    {id:3, name:'Men Shirt 3', price:20, img:'https://assets.myntassets.com/dpr_1.5,q_30,w_400,c_limit,fl_progressive/assets/images/19996148/2022/12/30/6218ca2d-a149-4535-a1f1-57a9510409d61672379551331-SHRESTHA-BY-VASTRAMAY-Men-Purple-Mirror-Work-Sherwani-Set-51-6.jpg'},
+    {id:4, name:'Men Shirt 4', price:22, img:'https://www.bonsoir.co.in/cdn/shop/files/ethnic-wear-2022_1024x1024.jpg'},
+    {id:5, name:'Men Shirt 5', price:25, img:'https://pictures.kartmax.in/cover/live/600x800/quality=6/sites/aPfvUDpPwMn1ZadNKhP7/product-images/8905980293003/660/PHJN000067_1.JPG'},
+  ],
+  women: [
+    {id:101, name:'Women Dress 1', price:30, img:'https://assets.myntassets.com/w_412,q_30,dpr_3,fl_progressive,f_webp/assets/images/18659986/2024/2/1/d9df4ff9-84ac-4e4a-b5ce-b02dfb8d5d6c1706764921464-Janasya-Pink-Midi-Dress-3631706764921061-1.jpg'},
+    {id:102, name:'Women Dress 2', price:35, img:'https://ambraee.com/cdn/shop/products/23_cd7e10a6-3a69-4d80-9ae3-c80ff9e8aae4.jpg?v=1691223906&width=1080'},
+    {id:103, name:'Women Saree 1', price:40, img:'https://medias.utsavfashion.com/media/catalog/product/cache/1/small_image/295x/040ec09b1e35df139433887a97daa66f/p/r/printed-art-linen-a-line-kurta-set-in-light-peach-v1-txr1439.jpg'},
+    {id:104, name:'Women Saree 2', price:45, img:'https://www.thefashionstation.in/wp-content/uploads/2019/10/3b_3_2.jpg'},
+    {id:105, name:'Women Dress 3', price:38, img:'https://i.etsystatic.com/31924165/r/il/937a1c/6265283028/il_570xN.6265283028_oc78.jpg'},
+  ],
+  accessories: [
+    {id:201, name:'Jewellery 1', price:20, img:'https://s7ap1.scene7.com/is/image/noveljewelsprod/BridalPolki?dpr=on&ts=1737099298021'},
+    {id:202, name:'Watch 1', price:50, img:'https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSLENLiZPezlReHpuS5IZuvlzg81tT1yvWscRa6KQa5cSUotYItDkSwElRkY_3_sPEQRkV1P2llGDazvuF_w7qNNo20L0SsOyW4pGNQpDN9PUvVGFa7V1CIgJmzaEvf9BVS8eiuO8E&usqp=CAc'},
+    {id:203, name:'Shoes 1', price:35, img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6q4tVf8v_Wh_iItUeJaTgqFvIiBJDUWAB_g&s'},
+    {id:204, name:'Cap 1', price:15, img:'data:image/jpeg;base64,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'},
+    {id:205, name:'Sandal 1', price:25, img:'https://www.aroundalways.com/cdn/shop/products/Shireen-Peep-Toe-Red-Block-Heel-5.jpg?v=1748330575'},
+  ]
+};
+
+
+  function renderProducts(section = 'men') {
+    const container = document.getElementById(section + '-products');
+    const query = document.getElementById('search-box').value.toLowerCase();
+    const priceLimit = document.getElementById('price-filter').value;
+    let filtered = products[section].filter(p =>
+      p.name.toLowerCase().includes(query) &&
+      (priceLimit === 'all' || p.price < +priceLimit)
+    );
+    container.innerHTML = filtered.length ? filtered.map(p => `
+      <div class="product">
+        <img src="${p.img}" alt="${p.name}">
+        <h3>${p.name}</h3>
+        <p>$${p.price.toFixed(2)}</p>
+        <button onclick="addToCart(${p.id}, '${section}')">Add to Cart</button>
+      </div>`).join('') : '<p>No products found.</p>';
+  }
+
+  function addToCart(id, section) {
+    let item = cart.find(i => i.id === id);
+    if(item) item.qty++;
+    else {
+      let product = products[section].find(p => p.id === id);
+      cart.push({...product, qty:1});
+    }
+    updateCartCount();
+  }
+
+  function removeFromCart(id) {
+    const idx = cart.findIndex(i => i.id === id);
+    if(idx > -1) cart.splice(idx,1);
+    updateCartCount();
+    renderCart();
+  }
+
+  function updateCartCount() {
+    document.getElementById('cart-count').textContent = cart.reduce((sum,i) => sum + i.qty, 0);
+  }
+
+  function renderCart() {
+    const container = document.getElementById('cart-items');
+    if(cart.length === 0) {
+      container.innerHTML = '<p>Your cart is empty.</p>';
+      document.getElementById('cart-total').textContent = '';
+      return;
+    }
+    let total = cart.reduce((sum,i) => sum + i.price * i.qty, 0);
+    container.innerHTML = cart.map(i => `
+      <div>
+        <span>${i.name} - $${i.price.toFixed(2)} x ${i.qty} = $${(i.price*i.qty).toFixed(2)}</span>
+        <button onclick="removeFromCart(${i.id})">Remove</button>
+      </div>`).join('');
+    document.getElementById('cart-total').textContent = 'Total: $' + total.toFixed(2);
+  }
+
+  function switchSection(section) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(section).classList.add('active');
+    if(section === 'cart') renderCart();
+    else renderProducts(section);
+  }
+
+  window.onload = () => {
+    renderProducts('men');
+    updateCartCount();
+  };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Select Category</title>
+  <style>
+    /* Background with subtle gradient + floating circles */
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 100px;
+      overflow: hidden;
+      color: #333;
+    }
+
+    h2 {
+      margin-bottom: 40px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .category-btn, .home-btn, .cart-btn {
+      padding: 15px 30px;
+      margin: 15px;
+      font-size: 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .category-btn {
+      background: #007bff;
+      color: white;
+    }
+    .category-btn:hover {
+      background: #0056b3;
+    }
+
+    .home-btn {
+      background: #6c757d;
+      color: white;
+    }
+    .home-btn:hover {
+      background: #5a6268;
+    }
+
+    .cart-btn {
+      background: #28a745;
+      color: white;
+    }
+    .cart-btn:hover {
+      background: #1e7e34;
+    }
+
+    /* Floating circles background decoration */
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      animation: float 10s infinite ease-in-out;
+      opacity: 0.6;
+      filter: blur(15px);
+    }
+
+    .circle1 {
+      width: 150px;
+      height: 150px;
+      top: 20%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+    .circle2 {
+      width: 100px;
+      height: 100px;
+      top: 70%;
+      left: 20%;
+      animation-delay: 3s;
+    }
+    .circle3 {
+      width: 200px;
+      height: 200px;
+      top: 40%;
+      right: 15%;
+      animation-delay: 5s;
+    }
+    .circle4 {
+      width: 120px;
+      height: 120px;
+      top: 80%;
+      right: 25%;
+      animation-delay: 7s;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) translateX(0);
+      }
+      50% {
+        transform: translateY(-20px) translateX(15px);
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <h2>Select a Category</h2>
+
+  <button class="category-btn" onclick="goTo('/men')">Men</button>
+  <button class="category-btn" onclick="goTo('/women')">Women</button>
+  <button class="category-btn" onclick="goTo('/accessories')">Accessories</button>
+
+  <div>
+    <button class="cart-btn" onclick="goTo('/cart')">View Cart 🛒</button>
+    <button class="home-btn" onclick="goTo('/page')">← Back to Home</button>
+  </div>
+
+  <!-- Decorative floating circles -->
+  <div class="circle circle1"></div>
+  <div class="circle circle2"></div>
+  <div class="circle circle3"></div>
+  <div class="circle circle4"></div>
+
+  <script>
+    function goTo(page) {
+      window.location.href = page;
+    }
+    
+  </script>
+</body>
+</html>
